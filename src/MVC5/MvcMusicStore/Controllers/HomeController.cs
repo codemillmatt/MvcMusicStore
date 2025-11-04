@@ -8,7 +8,7 @@ namespace MvcMusicStore.Controllers
 {
     public class HomeController : Controller
     {
-        private MusicStoreEntities storeDB = new MusicStoreEntities();
+        private MusicStoreEntities storeDB = new MusicStoreEntities("name=MusicStoreEntities");
         //
         // GET: /Home/
 
