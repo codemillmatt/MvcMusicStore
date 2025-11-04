@@ -252,7 +252,7 @@ UserManager<ApplicationUser> UserManager { get; private set; }
             {
                 return RedirectToAction("Manage", new { Message = ManageMessageId.Error });
             }
-            var result = await UserManager.AddLoginAsync(User.Identity.GetUserId(), loginInfo.Login);
+            var result = await UserManager.AddLoginAsync(UserManager.GetUserId((System.Security.Claims.ClaimsPrincipal)User), loginInfo.Login);
             if (result.Succeeded)
             {
                 return RedirectToAction("Manage");
