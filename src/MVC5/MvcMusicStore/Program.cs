@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using MvcMusicStore.Models;
+using System.Data.Entity;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSystemWebAdapters()
@@ -15,7 +17,21 @@ builder.Services.AddSystemWebAdapters()
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+// Register EntityFramework DbContext
+builder.Services.AddScoped<MusicStoreEntities>(provider =>
+    new MusicStoreEntities("name=MusicStoreEntities"));
+
+// Register database initializer
+builder.Services.AddScoped<SampleData>();
+
 var app = builder.Build();
+
+// Initialize database with sample data
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    Database.SetInitializer(services.GetRequiredService<SampleData>());
+}
 
 if (!app.Environment.IsDevelopment())
 {
