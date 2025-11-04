@@ -2,20 +2,26 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace MvcMusicStore.Controllers
 {
     public class StoreController : Controller
     {
-        MusicStoreEntities storeDB = new MusicStoreEntities("name=MusicStoreEntities");
+        private readonly MusicStoreEntities _storeDB;
+
+        public StoreController(MusicStoreEntities storeDB)
+        {
+            _storeDB = storeDB;
+        }
+
         //
         // GET: /Store/
 
         public ActionResult Index()
         {
-            var genres = storeDB.Genres.ToList();
+            var genres = _storeDB.Genres.ToList();
 
             return View(genres);
         }
@@ -27,7 +33,7 @@ namespace MvcMusicStore.Controllers
         public ActionResult Browse(string genre)
         {
             // Retrieve Genre genre and its Associated associated Albums albums from database
-            var genreModel = storeDB.Genres.Include("Albums")
+            var genreModel = _storeDB.Genres.Include(g => g.Albums)
                 .Single(g => g.Name == genre);
 
             return View(genreModel);
@@ -35,7 +41,7 @@ namespace MvcMusicStore.Controllers
 
         public ActionResult Details(int id) 
         {
-            var album = storeDB.Albums.Find(id);
+            var album = _storeDB.Albums.Find(id);
 
             return View(album);
         }
@@ -44,7 +50,7 @@ namespace MvcMusicStore.Controllers
         // [ChildActionOnly] // Removed: ChildActionOnlyAttribute is not available in ASP.NET Core. Consider using ViewComponents instead.
         public ActionResult GenreMenu()
         {
-            var genres = storeDB.Genres
+            var genres = _storeDB.Genres
                 .OrderByDescending(
                     g => g.Albums.Sum(
                     a => a.OrderDetails.Sum(

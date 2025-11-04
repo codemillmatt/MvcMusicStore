@@ -16,16 +16,18 @@ namespace MvcMusicStore.Controllers
     {
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly MusicStoreEntities _storeDB;
 
-        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+        public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, MusicStoreEntities storeDB)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _storeDB = storeDB;
         }
 
         private void MigrateShoppingCart(string userName)
         {
-            var storeDb = new MusicStoreEntities("name=MusicStoreEntities");
+            var storeDb = _storeDB;
 
             // Associate shopping cart items with logged-in user
             var cart = ShoppingCart.GetCart(storeDb, this.HttpContext);

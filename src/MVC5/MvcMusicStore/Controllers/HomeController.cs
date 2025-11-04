@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 using MvcMusicStore.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,7 +7,13 @@ namespace MvcMusicStore.Controllers
 {
     public class HomeController : Controller
     {
-        private MusicStoreEntities storeDB = new MusicStoreEntities("name=MusicStoreEntities");
+        private readonly MusicStoreEntities _storeDB;
+
+        public HomeController(MusicStoreEntities storeDB)
+        {
+            _storeDB = storeDB;
+        }
+
         //
         // GET: /Home/
 
@@ -35,7 +40,7 @@ namespace MvcMusicStore.Controllers
             // Group the order details by album and return
             // the albums with the highest count
 
-            return storeDB.Albums
+            return _storeDB.Albums
                 .OrderByDescending(a => a.OrderDetails.Count())
                 .Take(count)
                 .ToList();

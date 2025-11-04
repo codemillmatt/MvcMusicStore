@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using MvcMusicStore.Models;
 using System;
-using System.Data.Entity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,20 +30,43 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
-// Register EntityFramework DbContext for MusicStore
-builder.Services.AddScoped<MusicStoreEntities>(provider =>
-    new MusicStoreEntities("name=MusicStoreEntities"));
-
-// Register database initializer
-builder.Services.AddScoped<SampleData>();
+// Register MusicStoreEntities with EF Core
+builder.Services.AddDbContext<MusicStoreEntities>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("MusicStoreEntities") ?? ""));
 
 var app = builder.Build();
 
-// Initialize database with sample data
+// Initialize databases
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-    Database.SetInitializer(services.GetRequiredService<SampleData>());
+    
+    // Ensure EF Core Identity database is created
+    try
+    {
+        var identityContext = services.GetRequiredService<ApplicationDbContext>();
+        identityContext.Database.Migrate();
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "An error occurred while migrating the Identity database.");
+    }
+    
+    // Ensure EF Core MusicStore database is created and seeded
+    try
+    {
+        var musicStoreContext = services.GetRequiredService<MusicStoreEntities>();
+        musicStoreContext.Database.Migrate();
+        
+        // Seed data if needed
+        SeedData.Initialize(musicStoreContext);
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "An error occurred while migrating the MusicStore database.");
+    }
 }
 
 if (!app.Environment.IsDevelopment())
