@@ -1,4 +1,4 @@
-﻿using MvcMusicStore.Models;
+using MvcMusicStore.Models;
 using System.Configuration;
 using System.Threading.Tasks;
 
