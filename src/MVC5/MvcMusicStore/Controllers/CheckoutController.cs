@@ -9,7 +9,7 @@ namespace MvcMusicStore.Controllers
     [Authorize]
     public class CheckoutController : Controller
     {
-        MusicStoreEntities storeDB = new MusicStoreEntities();
+        MusicStoreEntities storeDB = new MusicStoreEntities("name=MusicStoreEntities");
         const string PromoCode = "FREE";
 
         //
