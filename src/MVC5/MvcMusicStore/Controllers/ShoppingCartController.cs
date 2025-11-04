@@ -7,7 +7,7 @@ namespace MvcMusicStore.Controllers
 {
     public class ShoppingCartController : Controller
     {
-        MusicStoreEntities storeDB = new MusicStoreEntities();
+        MusicStoreEntities storeDB = new MusicStoreEntities("name=MusicStoreEntities");
 
         //
         // GET: /ShoppingCart/
