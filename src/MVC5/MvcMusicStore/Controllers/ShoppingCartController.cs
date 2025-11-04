@@ -84,7 +84,7 @@ namespace MvcMusicStore.Controllers
         }
 
         // TODO Child actions should be replaced with view components. For more details see https://docs.microsoft.com/aspnet/core/mvc/views/view-components and https://www.davepaquette.com/archive/2016/01/02/goodbye-child-actions-hello-view-components.aspx.
-        [ChildActionOnly]
+        // [ChildActionOnly] // ChildActionOnlyAttribute is not available in ASP.NET Core. Consider using ViewComponent instead.
         public ActionResult CartSummary()
         {
             var cart = ShoppingCart.GetCart(storeDB, this.HttpContext);
