@@ -30,7 +30,7 @@ UserManager<ApplicationUser> UserManager { get; private set; }
 
         private void MigrateShoppingCart(string UserName)
         {
-            var storeDb = new MusicStoreEntities();
+            var storeDb = new MusicStoreEntities(System.Configuration.ConfigurationManager.ConnectionStrings["MusicStoreEntities"].ConnectionString);
 
             // Associate shopping cart items with logged-in user
             var cart = ShoppingCart.GetCart(storeDb, this.HttpContext);
