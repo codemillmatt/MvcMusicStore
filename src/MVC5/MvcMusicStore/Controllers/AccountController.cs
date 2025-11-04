@@ -157,7 +157,7 @@ UserManager<ApplicationUser> UserManager { get; private set; }
             {
                 if (ModelState.IsValid)
                 {
-                    IdentityResult result = await UserManager.ChangePasswordAsync(User.Identity.GetUserId(), model.OldPassword, model.NewPassword);
+                    IdentityResult result = await UserManager.ChangePasswordAsync(UserManager.GetUserId((System.Security.Claims.ClaimsPrincipal)User), model.OldPassword, model.NewPassword);
                     if (result.Succeeded)
                     {
                         return RedirectToAction("Manage", new { Message = ManageMessageId.ChangePasswordSuccess });
@@ -179,7 +179,7 @@ UserManager<ApplicationUser> UserManager { get; private set; }
 
                 if (ModelState.IsValid)
                 {
-                    IdentityResult result = await UserManager.AddPasswordAsync(User.Identity.GetUserId(), model.NewPassword);
+                    IdentityResult result = await UserManager.AddPasswordAsync(UserManager.GetUserId((System.Security.Claims.ClaimsPrincipal)User), model.NewPassword);
                     if (result.Succeeded)
                     {
                         return RedirectToAction("Manage", new { Message = ManageMessageId.SetPasswordSuccess });
@@ -240,14 +240,14 @@ UserManager<ApplicationUser> UserManager { get; private set; }
         public ActionResult LinkLogin(string provider)
         {
             // Request a redirect to the external login provider to link a login for the current user
-            return new ChallengeResult(provider, Url.Action("LinkLoginCallback", "Account"), User.Identity.GetUserId());
+            return new ChallengeResult(provider, Url.Action("LinkLoginCallback", "Account"), UserManager.GetUserId((System.Security.Claims.ClaimsPrincipal)User));
         }
 
         //
         // GET: /Account/LinkLoginCallback
         public async Task<ActionResult> LinkLoginCallback()
         {
-            var loginInfo = await AuthenticationManager.GetExternalLoginInfoAsync(XsrfKey, User.Identity.GetUserId());
+            var loginInfo = await AuthenticationManager.GetExternalLoginInfoAsync(XsrfKey, UserManager.GetUserId((System.Security.Claims.ClaimsPrincipal)User));
             if (loginInfo == null)
             {
                 return RedirectToAction("Manage", new { Message = ManageMessageId.Error });
@@ -320,7 +320,7 @@ UserManager<ApplicationUser> UserManager { get; private set; }
         [ChildActionOnly]
         public ActionResult RemoveAccountList()
         {
-            var linkedAccounts = UserManager.GetLogins(User.Identity.GetUserId());
+            var linkedAccounts = UserManager.GetLogins(UserManager.GetUserId((System.Security.Claims.ClaimsPrincipal)User));
             ViewBag.ShowRemoveButton = HasPassword() || linkedAccounts.Count > 1;
             return (ActionResult)PartialView("_RemoveAccountPartial", linkedAccounts);
         }
@@ -367,7 +367,7 @@ UserManager<ApplicationUser> UserManager { get; private set; }
 
         private bool HasPassword()
         {
-            var user = UserManager.FindById(User.Identity.GetUserId());
+            var user = UserManager.FindById(UserManager.GetUserId((System.Security.Claims.ClaimsPrincipal)User));
             if (user != null)
             {
                 return user.PasswordHash != null;
