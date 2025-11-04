@@ -20,6 +20,15 @@ namespace MvcMusicStore.Controllers
             return View(albums);
         }
 
+        public IActionResult Error()
+        {
+            return View();
+        }
+
+        public IActionResult StatusErrorCode(int code)
+        {
+            return View("StatusErrorCode", code);
+        }
 
         private List<Album> GetTopSellingAlbums(int count)
         {
