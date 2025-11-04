@@ -24,43 +24,45 @@ namespace MvcMusicStore.Controllers
         // POST: /Checkout/AddressAndPayment
 
         [HttpPost]
-        public ActionResult AddressAndPayment(FormCollection values)
+        public ActionResult AddressAndPayment(Order order, string promoCode)
         {
-            var order = new Order();
-            TryUpdateModel(order);
-
-            try
+            if (ModelState.IsValid)
             {
-                if (string.Equals(values["PromoCode"], PromoCode,
-                    StringComparison.OrdinalIgnoreCase) == false)
+                try
                 {
+                    if (string.Equals(promoCode, PromoCode,
+                        StringComparison.OrdinalIgnoreCase) == false)
+                    {
+                        return View(order);
+                    }
+                    else
+                    {
+                        order.Username = User.Identity.Name;
+                        order.OrderDate = DateTime.Now;
+
+                        //Add the Order
+                        storeDB.Orders.Add(order);
+
+                        //Process the order
+                        var cart = ShoppingCart.GetCart(storeDB, this.HttpContext);
+                        cart.CreateOrder(order);
+
+                        // Save all changes
+                        storeDB.SaveChanges();
+
+                        return RedirectToAction("Complete",
+                            new { id = order.OrderId });
+                    }
+
+                }
+                catch
+                {
+                    //Invalid - redisplay with errors
                     return View(order);
                 }
-                else
-                {
-                    order.Username = User.Identity.Name;
-                    order.OrderDate = DateTime.Now;
-
-                    //Add the Order
-                    storeDB.Orders.Add(order);
-
-                    //Process the order
-                    var cart = ShoppingCart.GetCart(storeDB, this.HttpContext);
-                    cart.CreateOrder(order);
-
-                    // Save all changes
-                    storeDB.SaveChanges();
-
-                    return RedirectToAction("Complete",
-                        new { id = order.OrderId });
-                }
-
             }
-            catch
-            {
-                //Invalid - redisplay with errors
-                return View(order);
-            }
+            
+            return View(order);
         }
 
         //
