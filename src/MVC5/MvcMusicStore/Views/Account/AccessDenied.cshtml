@@ -1,0 +1,16 @@
+@{
+    ViewBag.Title = "Access Denied";
+}
+
+<div class="alert alert-danger">
+    <h1>@ViewBag.Title</h1>
+    <p class="lead">You do not have permission to access this resource.</p>
+    <p>
+        Please contact your administrator if you believe you should have access.
+    </p>
+    <p>
+        <a href="@Url.Action("Index", "Home")" class="btn btn-default">
+            Return to Home
+        </a>
+    </p>
+</div>
