@@ -13,6 +13,10 @@
     <PackageReference Include="bootstrap" Version="5.3.8" />
     <PackageReference Include="jQuery" Version="3.7.1" />
     <PackageReference Include="jQuery.Validation" Version="1.21.0" />
+    <PackageReference Include="Microsoft.Graph" Version="5.93.0" />
+    <PackageReference Include="Microsoft.Identity.Web" Version="3.14.1" />
+    <PackageReference Include="Microsoft.Identity.Web.MicrosoftGraph" Version="3.14.1" />
+    <PackageReference Include="Microsoft.Identity.Web.UI" Version="3.14.1" />
     <PackageReference Include="Microsoft.jQuery.Unobtrusive.Validation" Version="3.0.0" />
     <PackageReference Include="Modernizr" Version="2.6.2" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
