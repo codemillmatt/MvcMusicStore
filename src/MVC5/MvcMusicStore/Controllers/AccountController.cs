@@ -7,6 +7,7 @@ using MvcMusicStore.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Http;
 
 namespace MvcMusicStore.Controllers
 {
