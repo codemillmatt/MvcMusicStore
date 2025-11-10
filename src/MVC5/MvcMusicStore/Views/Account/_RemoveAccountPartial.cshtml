@@ -1,4 +1,4 @@
-﻿@model ICollection<Microsoft.AspNet.Identity.UserLoginInfo>
+﻿@model IList<Microsoft.AspNetCore.Identity.UserLoginInfo>
 
 @if (Model.Count > 0)
 {
@@ -12,15 +12,14 @@
                     <td>
                         @if (ViewBag.ShowRemoveButton)
                         {
-                            using (Html.BeginForm("Disassociate", "Account"))
-                            {
-                            @Html.AntiForgeryToken()
-                            <div>
-                                @Html.Hidden("loginProvider", account.LoginProvider)
-                                @Html.Hidden("providerKey", account.ProviderKey)
-                                <input type="submit" class="btn btn-default" value="Remove" title="Remove this @account.LoginProvider login from your account" />
-                            </div>
-                            }
+                            <form asp-controller="Account" asp-action="Disassociate" method="post">
+                                @Html.AntiForgeryToken()
+                                <div>
+                                    <input type="hidden" name="loginProvider" value="@account.LoginProvider" />
+                                    <input type="hidden" name="providerKey" value="@account.ProviderKey" />
+                                    <input type="submit" class="btn btn-default" value="Remove" title="Remove this @account.LoginProvider login from your account" />
+                                </div>
+                            </form>
                         }
                         else
                         {
@@ -32,3 +31,4 @@
         </tbody>
     </table>
 }
+
