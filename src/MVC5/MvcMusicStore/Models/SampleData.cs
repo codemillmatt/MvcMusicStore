@@ -1,22 +1,32 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace MvcMusicStore.Models
 {
-    public class SampleData : DropCreateDatabaseIfModelChanges<MusicStoreEntities>
+    public class SampleData
     {
-        protected override void Seed(MusicStoreEntities context)
+        public static void Initialize(IServiceProvider serviceProvider)
         {
-            const string imgUrl = "~/Images/placeholder.png";
+            using (var context = new MusicStoreEntities(
+                serviceProvider.GetRequiredService<DbContextOptions<MusicStoreEntities>>()))
+            {
+                // Check if database is already seeded
+                if (context.Albums.Any())
+                {
+                    return;   // DB has been seeded
+                }
 
-            var genres = AddGenres(context);
-            var artists = AddArtists(context);
-            AddAlbums(context, imgUrl, genres, artists);
+                const string imgUrl = "~/Images/placeholder.png";
 
-            context.SaveChanges();
+                var genres = AddGenres(context);
+                var artists = AddArtists(context);
+                AddAlbums(context, imgUrl, genres, artists);
+
+                context.SaveChanges();
+            }
         }
 
         private static void AddAlbums(MusicStoreEntities context, string imgUrl, List<Genre> genres, List<Artist> artists)

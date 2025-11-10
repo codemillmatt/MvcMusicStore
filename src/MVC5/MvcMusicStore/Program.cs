@@ -20,9 +20,9 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
-// Register DbContexts for classic EntityFramework
-builder.Services.AddScoped<MvcMusicStore.Models.MusicStoreEntities>(provider =>
-    new MvcMusicStore.Models.MusicStoreEntities("name=MusicStoreEntities"));
+// Register MusicStoreEntities with EF Core
+builder.Services.AddDbContext<MvcMusicStore.Models.MusicStoreEntities>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("MusicStoreEntities")));
 
 // Register ASP.NET Core Identity with EF Core
 builder.Services.AddDbContext<MvcMusicStore.Models.ApplicationDbContext>(options =>
@@ -32,16 +32,13 @@ builder.Services.AddIdentity<MvcMusicStore.Models.ApplicationUser, IdentityRole>
     .AddEntityFrameworkStores<MvcMusicStore.Models.ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
-// Register SampleData initializer
-builder.Services.AddScoped<MvcMusicStore.Models.SampleData>();
-
 var app = builder.Build();
 
-// Initialize database with Entity Framework
+// Seed the database
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-    System.Data.Entity.Database.SetInitializer(services.GetRequiredService<MvcMusicStore.Models.SampleData>());
+    MvcMusicStore.Models.SampleData.Initialize(services);
 }
 
 if (!app.Environment.IsDevelopment())
