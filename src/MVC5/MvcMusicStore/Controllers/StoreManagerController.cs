@@ -34,7 +34,11 @@ namespace MvcMusicStore.Controllers
 
         public ActionResult Details(int id = 0)
         {
-            Album album = _db.Albums.Find(id);
+            var album = _db.Albums
+                .Include(a => a.Genre)
+                .Include(a => a.Artist)
+                .SingleOrDefault(a => a.AlbumId == id);
+                
             if (album == null)
             {
                 return NotFound();
@@ -75,7 +79,11 @@ namespace MvcMusicStore.Controllers
 
         public ActionResult Edit(int id = 0)
         {
-            Album album = _db.Albums.Find(id);
+            var album = _db.Albums
+                .Include(a => a.Genre)
+                .Include(a => a.Artist)
+                .SingleOrDefault(a => a.AlbumId == id);
+                
             if (album == null)
             {
                 return NotFound();
@@ -107,7 +115,11 @@ namespace MvcMusicStore.Controllers
 
         public ActionResult Delete(int id = 0)
         {
-            Album album = _db.Albums.Find(id);
+            var album = _db.Albums
+                .Include(a => a.Genre)
+                .Include(a => a.Artist)
+                .SingleOrDefault(a => a.AlbumId == id);
+                
             if (album == null)
             {
                 return NotFound();
@@ -121,9 +133,12 @@ namespace MvcMusicStore.Controllers
         [HttpPost, ActionName("Delete")]
         public ActionResult DeleteConfirmed(int id)
         {
-            Album album = _db.Albums.Find(id);
-            _db.Albums.Remove(album);
-            _db.SaveChanges();
+            var album = _db.Albums.Find(id);
+            if (album != null)
+            {
+                _db.Albums.Remove(album);
+                _db.SaveChanges();
+            }
             return RedirectToAction("Index");
         }
     }

@@ -32,16 +32,30 @@ namespace MvcMusicStore.Controllers
 
         public ActionResult Browse(string genre)
         {
-            // Retrieve Genre genre and its Associated associated Albums albums from database
-            var genreModel = _storeDB.Genres.Include("Albums")
-                .Single(g => g.Name == genre);
+            // Retrieve Genre and its Associated Albums from database
+            var genreModel = _storeDB.Genres
+                .Include(g => g.Albums)
+                .SingleOrDefault(g => g.Name == genre);
+
+            if (genreModel == null)
+            {
+                return NotFound();
+            }
 
             return View(genreModel);
         }
 
         public ActionResult Details(int id) 
         {
-            var album = _storeDB.Albums.Find(id);
+            var album = _storeDB.Albums
+                .Include(a => a.Genre)
+                .Include(a => a.Artist)
+                .SingleOrDefault(a => a.AlbumId == id);
+
+            if (album == null)
+            {
+                return NotFound();
+            }
 
             return View(album);
         }
