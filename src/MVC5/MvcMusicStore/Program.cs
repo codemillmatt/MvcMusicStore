@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSystemWebAdapters()
@@ -20,8 +22,13 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<MvcMusicStore.Models.MusicStoreEntities>(provider =>
     new MvcMusicStore.Models.MusicStoreEntities("name=MusicStoreEntities"));
 
-builder.Services.AddScoped<MvcMusicStore.Models.ApplicationDbContext>(provider =>
-    new MvcMusicStore.Models.ApplicationDbContext("name=DefaultConnection"));
+// Register ASP.NET Core Identity with EF Core
+builder.Services.AddDbContext<MvcMusicStore.Models.ApplicationDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddIdentity<MvcMusicStore.Models.ApplicationUser, IdentityRole>()
+    .AddEntityFrameworkStores<MvcMusicStore.Models.ApplicationDbContext>()
+    .AddDefaultTokenProviders();
 
 // Register SampleData initializer
 builder.Services.AddScoped<MvcMusicStore.Models.SampleData>();
@@ -47,6 +54,8 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseSession();
 app.UseSystemWebAdapters();
 
