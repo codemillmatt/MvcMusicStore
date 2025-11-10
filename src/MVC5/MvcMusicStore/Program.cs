@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 
@@ -22,11 +23,15 @@ builder.Services.AddSession(options =>
 
 // Register MusicStoreEntities with EF Core
 builder.Services.AddDbContext<MvcMusicStore.Models.MusicStoreEntities>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("MusicStoreEntities")));
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("MusicStoreEntities"),
+        sqlOptions => sqlOptions.EnableRetryOnFailure()));
 
 // Register ASP.NET Core Identity with EF Core
 builder.Services.AddDbContext<MvcMusicStore.Models.ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        sqlOptions => sqlOptions.EnableRetryOnFailure()));
 
 builder.Services.AddIdentity<MvcMusicStore.Models.ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<MvcMusicStore.Models.ApplicationDbContext>()
@@ -38,7 +43,24 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-    MvcMusicStore.Models.SampleData.Initialize(services);
+    try
+    {
+        // Ensure databases are created
+        var musicStoreContext = services.GetRequiredService<MvcMusicStore.Models.MusicStoreEntities>();
+        musicStoreContext.Database.EnsureCreated();
+        
+        var identityContext = services.GetRequiredService<MvcMusicStore.Models.ApplicationDbContext>();
+        identityContext.Database.EnsureCreated();
+        
+        // Seed sample data
+        MvcMusicStore.Models.SampleData.Initialize(services);
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "An error occurred while seeding the database.");
+        throw;
+    }
 }
 
 if (!app.Environment.IsDevelopment())
