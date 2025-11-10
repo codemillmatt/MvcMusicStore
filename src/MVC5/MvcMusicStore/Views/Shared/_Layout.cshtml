@@ -23,8 +23,8 @@
             <div class="navbar-collapse collapse">
                 <ul class="nav navbar-nav">
                     <li>@Html.ActionLink("Home", "Index", "Home")</li>
-                    @Html.Action("GenreMenu", "Store")
-                    @Html.Action("CartSummary", "ShoppingCart")
+                    @await Component.InvokeAsync("GenreMenu")
+                    @await Component.InvokeAsync("CartSummary")
                 </ul>
                 @Html.Partial("_LoginPartial")
             </div>

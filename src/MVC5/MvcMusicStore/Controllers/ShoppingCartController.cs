@@ -7,14 +7,19 @@ namespace MvcMusicStore.Controllers
 {
     public class ShoppingCartController : Controller
     {
-        MusicStoreEntities storeDB = new MusicStoreEntities();
+        private readonly MusicStoreEntities _storeDB;
+
+        public ShoppingCartController(MusicStoreEntities storeDB)
+        {
+            _storeDB = storeDB;
+        }
 
         //
         // GET: /ShoppingCart/
 
         public ActionResult Index()
         {
-            var cart = ShoppingCart.GetCart(storeDB, this.HttpContext);
+            var cart = ShoppingCart.GetCart(_storeDB, this.HttpContext);
 
             // Set up our ViewModel
             var viewModel = new ShoppingCartViewModel
@@ -34,15 +39,15 @@ namespace MvcMusicStore.Controllers
         {
 
             // Retrieve the album from the database
-            var addedAlbum = storeDB.Albums
+            var addedAlbum = _storeDB.Albums
                 .Single(album => album.AlbumId == id);
 
             // Add it to the shopping cart
-            var cart = ShoppingCart.GetCart(storeDB, this.HttpContext);
+            var cart = ShoppingCart.GetCart(_storeDB, this.HttpContext);
 
             cart.AddToCart(addedAlbum);
 
-            storeDB.SaveChanges();
+            _storeDB.SaveChanges();
 
             // Go back to the main store page for more shopping
             return RedirectToAction("Index");
@@ -55,16 +60,16 @@ namespace MvcMusicStore.Controllers
         public ActionResult RemoveFromCart(int id)
         {
             // Retrieve the current user's shopping cart
-            var cart = ShoppingCart.GetCart(storeDB, this.HttpContext);
+            var cart = ShoppingCart.GetCart(_storeDB, this.HttpContext);
 
             // Get the name of the album to display confirmation
-            string albumName = storeDB.Carts
+            string albumName = _storeDB.Carts
                 .Single(item => item.RecordId == id).Album.Title;
 
             // Remove from cart
             int itemCount = cart.RemoveFromCart(id);
 
-            storeDB.SaveChanges();
+            _storeDB.SaveChanges();
 
             string removed = (itemCount > 0) ? " 1 copy of " : string.Empty;
 
@@ -83,11 +88,9 @@ namespace MvcMusicStore.Controllers
             return Json(results);
         }
 
-        // TODO Child actions should be replaced with view components. For more details see https://docs.microsoft.com/aspnet/core/mvc/views/view-components and https://www.davepaquette.com/archive/2016/01/02/goodbye-child-actions-hello-view-components.aspx.
-        [ChildActionOnly]
         public ActionResult CartSummary()
         {
-            var cart = ShoppingCart.GetCart(storeDB, this.HttpContext);
+            var cart = ShoppingCart.GetCart(_storeDB, this.HttpContext);
 
             var cartItems = cart.GetCartItems()
                 .Select(a => a.Album.Title)
@@ -100,3 +103,4 @@ namespace MvcMusicStore.Controllers
         }
     }
 }
+

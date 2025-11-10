@@ -9,8 +9,13 @@ namespace MvcMusicStore.Controllers
     [Authorize]
     public class CheckoutController : Controller
     {
-        MusicStoreEntities storeDB = new MusicStoreEntities();
+        private readonly MusicStoreEntities _storeDB;
         const string PromoCode = "FREE";
+
+        public CheckoutController(MusicStoreEntities storeDB)
+        {
+            _storeDB = storeDB;
+        }
 
         //
         // GET: /Checkout/
@@ -24,14 +29,11 @@ namespace MvcMusicStore.Controllers
         // POST: /Checkout/AddressAndPayment
 
         [HttpPost]
-        public ActionResult AddressAndPayment(FormCollection values)
+        public ActionResult AddressAndPayment(Order order, string PromoCode)
         {
-            var order = new Order();
-            TryUpdateModel(order);
-
             try
             {
-                if (string.Equals(values["PromoCode"], PromoCode,
+                if (string.Equals(PromoCode, CheckoutController.PromoCode,
                     StringComparison.OrdinalIgnoreCase) == false)
                 {
                     return View(order);
@@ -42,14 +44,14 @@ namespace MvcMusicStore.Controllers
                     order.OrderDate = DateTime.Now;
 
                     //Add the Order
-                    storeDB.Orders.Add(order);
+                    _storeDB.Orders.Add(order);
 
                     //Process the order
-                    var cart = ShoppingCart.GetCart(storeDB, this.HttpContext);
+                    var cart = ShoppingCart.GetCart(_storeDB, this.HttpContext);
                     cart.CreateOrder(order);
 
                     // Save all changes
-                    storeDB.SaveChanges();
+                    _storeDB.SaveChanges();
 
                     return RedirectToAction("Complete",
                         new { id = order.OrderId });
@@ -69,7 +71,7 @@ namespace MvcMusicStore.Controllers
         public ActionResult Complete(int id)
         {
             // Validate customer owns this order
-            bool isValid = storeDB.Orders.Any(
+            bool isValid = _storeDB.Orders.Any(
                 o => o.OrderId == id &&
                 o.Username == User.Identity.Name);
 
